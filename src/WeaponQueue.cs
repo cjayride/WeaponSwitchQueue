@@ -9,12 +9,19 @@ namespace Cjayride.WeaponSwitchQueue
         static bool _hide;
         static float _hideAge;
 
+        internal static bool HasWork => _pending != null || _hide;
+
+        internal static bool HideQueued => _hide;
+
         internal static void Enqueue(Player player, ItemDrop.ItemData item)
         {
             _pending = item;
             _wantEquipped = !player.IsItemEquiped(item);
             _age = 0f;
-            Plugin.Debug((_wantEquipped ? "Queued equip: " : "Queued unequip: ") + item.m_shared.m_name);
+            if (Plugin.IsDebugEnabled)
+            {
+                Plugin.Debug((_wantEquipped ? "Queued equip: " : "Queued unequip: ") + item.m_shared.m_name);
+            }
         }
 
         internal static void QueueHide()
@@ -33,6 +40,7 @@ namespace Cjayride.WeaponSwitchQueue
         internal static void Tick(Player player, float dt)
         {
             float window = Plugin.QueueSeconds.Value;
+            bool busy = player.InAttack() || player.InDodge();
 
             if (_pending != null)
             {
@@ -42,7 +50,7 @@ namespace Cjayride.WeaponSwitchQueue
                     Plugin.Debug("Dropped queued switch (timed out)");
                     _pending = null;
                 }
-                else if (!player.InAttack() && !player.InDodge())
+                else if (!busy)
                 {
                     ItemDrop.ItemData item = _pending;
                     bool wantEquipped = _wantEquipped;
@@ -63,7 +71,7 @@ namespace Cjayride.WeaponSwitchQueue
                 return;
             }
 
-            if (player.InAttack() || player.InDodge())
+            if (busy)
             {
                 return;
             }
@@ -105,7 +113,10 @@ namespace Cjayride.WeaponSwitchQueue
                 item.m_shared.m_equipDuration = duration;
             }
 
-            Plugin.Debug("Applied queued switch: " + item.m_shared.m_name);
+            if (Plugin.IsDebugEnabled)
+            {
+                Plugin.Debug("Applied queued switch: " + item.m_shared.m_name);
+            }
         }
     }
 }

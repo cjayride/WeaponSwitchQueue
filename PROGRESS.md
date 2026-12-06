@@ -1,18 +1,23 @@
-# WeaponSwitchQueue — Valheim 1.0.21 release
+# WeaponSwitchQueue — sprint hotbar switch
 
 ## Goal
-- Verify Release build against Valheim 1.0.21, update BepInExPack to 5.4.2360, changelog, Thunderstore `/dist` zip, git tag `v1.0.4`.
+- Hotbar switch while holding run actually equips. No Jotunn (this mod never used it).
 
 ## Status
-- Completed
+- Completed (1.0.6)
 
 ## Changes
-- Version 1.0.4: manifest BepInEx `denikson-BepInExPack_Valheim-5.4.2360`, changelog, README compatibility note.
-- `dist/` staged for Thunderstore (DLL, manifest, README, CHANGELOG, icon, LICENSE); zip `cjayride-WeaponSwitchQueue-1.0.4.zip`.
+- Prefix on `Player.ToggleEquipped`: while `IsRunning()` and not `InAttack()`, set equip duration to 0 so vanilla calls `EquipItem`/`UnequipItem` instead of `QueueEquipAction` (which `CheckRun` clears every tick).
+- Attack-queue path unchanged.
 
 ## Build
-- `dotnet build Cjayride.WeaponSwitchQueue.csproj -c Release` — succeeded (0 warnings).
+- `dotnet build ... -c Release` succeeded, 0 warnings.
 - DLL: `D:\AI-Agent-Projects\cjaycraft\Cjayride.WeaponSwitchQueue\bin\Release\net481\Cjayride.WeaponSwitchQueue.dll`
+- ZIP: `D:\AI-Agent-Projects\cjaycraft\Cjayride.WeaponSwitchQueue\dist\cjayride-WeaponSwitchQueue-1.0.6.zip` (flat: manifest.json, icon.png, README.md, CHANGELOG.md, Cjayride.WeaponSwitchQueue.dll)
+
+## Notes
+- Does not depend on Jotunn. BepInEx only: `denikson-BepInExPack_Valheim-5.4.2360`.
+- Game `assembly_valheim.dll` last write 2026-12-01; `ToggleEquipped` / `CheckRun` still match.
 
 ## Next
-- Commit, push, tag `v1.0.4` on GitHub.
+- In-game: hold run, press hotbar 1–8; also queue a switch mid-swing then keep sprinting.

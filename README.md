@@ -5,7 +5,7 @@ Queue weapon switches during attack animations in Valheim. Press a hotbar slot w
 ## Features
 
 - **Queued Weapon Switching** — Switch weapons mid-swing without interrupting your attack.
-- **Sprint Support** — Queued weapon switches still apply while sprinting.
+- **Sprint Support** — Hotbar switches while sprinting equip immediately (vanilla wipes the equip bar every run tick). Switches pressed mid-swing still wait until the attack ends.
 - **Optional Queued Sheathing** — Queue a weapon hide/sheath action using the same method.
 - **Instant or Animated Sheathing** — Choose how queued hide actions are performed.
 - **Client-Side Mod** — No server installation required.
@@ -26,5 +26,5 @@ Available options include:
 
 ## Compatibility
 
-- Verified against Valheim 1.0.21. BepInEx dependency: `denikson-BepInExPack_Valheim-5.4.2360`.
+- Verified against Valheim 1.0.21 (1.0.5). BepInEx dependency: `denikson-BepInExPack_Valheim-5.4.2360`.
 - This mod replaces **Queue Me Maybe** for cjayride packs (same idea, maintained GUID).

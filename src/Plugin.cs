@@ -2,6 +2,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using HarmonyLib;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Cjayride.WeaponSwitchQueue
 {
@@ -10,7 +11,7 @@ namespace Cjayride.WeaponSwitchQueue
     {
         public const string PluginGuid = "cjayride.weaponswitchqueue";
         public const string PluginName = "WeaponSwitchQueue";
-        public const string PluginVersion = "1.0.4";
+        public const string PluginVersion = "1.0.6";
 
         internal static ConfigEntry<bool> QueueWeaponChanges;
         internal static ConfigEntry<bool> QueueHideWeapons;
@@ -20,6 +21,7 @@ namespace Cjayride.WeaponSwitchQueue
         internal static ConfigEntry<bool> DebugLogging;
 
         static Plugin _instance;
+        Harmony _harmony;
 
         private void Awake()
         {
@@ -39,8 +41,21 @@ namespace Cjayride.WeaponSwitchQueue
             DebugLogging = Config.Bind("General", "DebugLogging", false,
                 "Log every queued and applied switch to the BepInEx console.");
 
-            new Harmony(PluginGuid).PatchAll();
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
+            {
+                enabled = false;
+                Logger.LogInfo("WeaponSwitchQueue " + PluginVersion + " skipped on dedicated server.");
+                return;
+            }
+
+            _harmony = new Harmony(PluginGuid);
+            _harmony.PatchAll(typeof(PlayerToggleEquippedPatch));
             Logger.LogInfo("WeaponSwitchQueue " + PluginVersion + " loaded. Client only.");
+        }
+
+        private void OnDestroy()
+        {
+            _harmony?.UnpatchSelf();
         }
 
         private void Update()
@@ -48,28 +63,39 @@ namespace Cjayride.WeaponSwitchQueue
             Player player = Player.m_localPlayer;
             if (player == null)
             {
-                WeaponQueue.Clear();
+                if (WeaponQueue.HasWork)
+                {
+                    WeaponQueue.Clear();
+                }
+
                 return;
             }
 
-            if (player.m_nview == null || !player.m_nview.IsValid() || !player.m_nview.IsOwner())
+            ZNetView nview = player.m_nview;
+            if (nview == null || !nview.IsValid() || !nview.IsOwner())
             {
                 return;
             }
 
-            if (QueueHideWeapons.Value && player.InAttack() && player.TakeInput()
+            if (QueueHideWeapons.Value && !WeaponQueue.HideQueued && player.InAttack()
                 && (ZInput.GetButtonDown("Hide") || ZInput.GetButtonDown("JoyHide"))
+                && player.TakeInput()
                 && (player.GetRightItem() != null || player.GetLeftItem() != null))
             {
                 WeaponQueue.QueueHide();
             }
 
-            WeaponQueue.Tick(player, Time.deltaTime);
+            if (WeaponQueue.HasWork)
+            {
+                WeaponQueue.Tick(player, Time.deltaTime);
+            }
         }
+
+        internal static bool IsDebugEnabled => DebugLogging != null && DebugLogging.Value;
 
         internal static void Debug(string message)
         {
-            if (_instance != null && DebugLogging != null && DebugLogging.Value)
+            if (_instance != null && IsDebugEnabled)
             {
                 _instance.Logger.LogInfo(message);
             }

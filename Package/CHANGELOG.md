@@ -1,3 +1,12 @@
+# 1.0.6
+
+- Fix: hotbar weapon switches while sprinting (including holding a rebound run key such as S) now equip immediately. Valheim still clears the equip bar every sprint tick, so a normal queued equip never finished unless you were already mid-swing.
+
+# 1.0.5
+
+- Re-verified against Valheim 1.0.21 (local `assembly_valheim.dll` dated 2026-10-28; `Player.ToggleEquipped` / `HideHandItems` still compile).
+- Faster idle frames: skip queue ticks when nothing is pending; check sheath keys before `TakeInput`; skip Harmony and Update on dedicated servers.
+
 # 1.0.4
 
 - Verified against Valheim 1.0.21 (Release build).
